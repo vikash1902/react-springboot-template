@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+       https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="008-seed-roles" author="suswagatam">
+        <insert tableName="roles">
+            <column name="id" value="10000000-0000-0000-0000-000000000001"/>
+            <column name="name" value="ROLE_ADMIN"/>
+            <column name="description" value="System administrator with full access"/>
+        </insert>
+        <insert tableName="roles">
+            <column name="id" value="10000000-0000-0000-0000-000000000002"/>
+            <column name="name" value="ROLE_MANAGER"/>
+            <column name="description" value="Manager with user management access"/>
+        </insert>
+        <insert tableName="roles">
+            <column name="id" value="10000000-0000-0000-0000-000000000003"/>
+            <column name="name" value="ROLE_USER"/>
+            <column name="description" value="Standard user"/>
+        </insert>
+    </changeSet>
+
+    <!-- Admin user: admin@acme.io / Admin@123456 (bcrypt strength 12) -->
+    <changeSet id="008-seed-admin-user" author="suswagatam">
+        <insert tableName="users">
+            <column name="id" value="20000000-0000-0000-0000-000000000001"/>
+            <column name="username" value="admin"/>
+            <column name="email" value="admin@acme.io"/>
+            <column name="password_hash" value="$2a$12$EiD4bB.A9VNT4wEY3K3lS.pQau8mEjU1TQ4TKjbPJHT3Q0xLRgZpm"/>
+            <column name="first_name" value="System"/>
+            <column name="last_name" value="Admin"/>
+            <column name="status" value="ACTIVE"/>
+            <column name="email_verified" valueBoolean="true"/>
+            <column name="mfa_enabled" valueBoolean="false"/>
+            <column name="must_change_password" valueBoolean="false"/>
+            <column name="timezone" value="UTC"/>
+        </insert>
+        <insert tableName="user_roles">
+            <column name="user_id" value="20000000-0000-0000-0000-000000000001"/>
+            <column name="role_id" value="10000000-0000-0000-0000-000000000001"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

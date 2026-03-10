@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: su-swagatam-backend
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      fail-on-empty-beans: false
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+    time-zone: UTC
+
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.xml
+
+app:
+  security:
+    max-failed-attempts: 5
+    lockout-duration-minutes: 30
+    password-reset-token-expiry-minutes: 15
+    email-verification-token-expiry-hours: 24
+
+  rate-limit:
+    login:
+      capacity: 10
+      refill-tokens: 10
+      refill-duration-seconds: 60
+    api:
+      capacity: 200
+      refill-tokens: 200
+      refill-duration-seconds: 60
+
+management:
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include: health,info,metrics,loggers
+
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    version: "@project.version@"
+    description: Enterprise User Management Platform

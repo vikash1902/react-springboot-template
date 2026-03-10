@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <include file="db/changelog/001-create-roles.xml"                  relativeToChangelogFile="false"/>
+    <include file="db/changelog/002-create-users.xml"                  relativeToChangelogFile="false"/>
+    <include file="db/changelog/003-create-user-roles.xml"             relativeToChangelogFile="false"/>
+    <include file="db/changelog/004-create-refresh-tokens.xml"         relativeToChangelogFile="false"/>
+    <include file="db/changelog/005-create-sessions.xml"               relativeToChangelogFile="false"/>
+    <include file="db/changelog/006-create-audit-logs.xml"             relativeToChangelogFile="false"/>
+    <include file="db/changelog/007-create-password-reset-tokens.xml"  relativeToChangelogFile="false"/>
+    <include file="db/changelog/008-seed-data.xml"                     relativeToChangelogFile="false"/>
+    <include file="db/changelog/009-mfa-hardening.xml"                 relativeToChangelogFile="false"/>
+    <include file="db/changelog/010-create-allowed-ips.xml"            relativeToChangelogFile="false"/>
+</databaseChangeLog>

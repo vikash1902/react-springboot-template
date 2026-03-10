@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+       https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!--
+        PERFORMANCE INDEXES — authentication hot paths
+        NOTE: idx_audit_created_at, idx_sessions_user_id, and idx_refresh_tokens_token_hash
+        already exist from earlier migrations (006, 005, 004).
+        Only NEW composite/partial indexes are created here.
+    -->
+    <changeSet id="009-auth-indexes" author="suswagatam">
+
+        <!-- Composite index: users lookup by email+status avoids status filter after index scan -->
+        <createIndex tableName="users" indexName="idx_users_email_status">
+            <column name="email"/>
+            <column name="status"/>
+        </createIndex>
+
+        <!-- Composite index: users lookup by username+status -->
+        <createIndex tableName="users" indexName="idx_users_username_status">
+            <column name="username"/>
+            <column name="status"/>
+        </createIndex>
+
+        <!-- Partial/single: quickly find locked accounts for unlock scheduled job -->
+        <createIndex tableName="users" indexName="idx_users_locked_until">
+            <column name="locked_until"/>
+        </createIndex>
+
+        <!-- Composite: token validation hits token_hash + expiry check in one scan -->
+        <createIndex tableName="refresh_tokens" indexName="idx_refresh_tokens_hash_expires">
+            <column name="token_hash"/>
+            <column name="expires_at"/>
+        </createIndex>
+
+        <!-- Composite: password-reset token validation -->
+        <createIndex tableName="password_reset_tokens" indexName="idx_prt_hash_expires">
+            <column name="token_hash"/>
+            <column name="expires_at"/>
+        </createIndex>
+
+        <!-- Composite: session lookup by user+expiry (replaces simple user_id index for active session queries) -->
+        <createIndex tableName="user_sessions" indexName="idx_sessions_userid_expires">
+            <column name="user_id"/>
+            <column name="expires_at"/>
+        </createIndex>
+
+        <!-- Composite: audit log filtering by actor + event type (dashboard + audit page) -->
+        <createIndex tableName="audit_logs" indexName="idx_audit_actor_event">
+            <column name="actor_id"/>
+            <column name="event_type"/>
+        </createIndex>
+
+    </changeSet>
+
+    <!-- Add MFA setup verification timestamp column -->
+    <changeSet id="009-mfa-setup-verified-at" author="suswagatam">
+        <addColumn tableName="users">
+            <column name="mfa_setup_verified_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

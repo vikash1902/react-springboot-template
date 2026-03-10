@@ -1,0 +1,56 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5444/suswagatam
+    username: suswagatam
+    password: suswagatam_secret
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  mail:
+    host: localhost
+    port: 1025
+    username: ""
+    password: ""
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+
+  web:
+    resources:
+      chain:
+        enabled: false
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+app:
+  jwt:
+    secret: c8+efbvDOTVrwPM98Y0hOiEVb3nM1OSoPvE+gT/tsoV9WLy+kOXvRkMNAb2SgObryPFJc3kxVX+tyJO5kMrIOQ==
+    access-token-expiry-ms: 900000
+    refresh-token-expiry-ms: 604800000
+  
+  mfa: 
+    encryption-key: ${MFA_ENCRYPTION_KEY:6CByG0VnKg1HH5fH5etdmyIbouUK2qfxkZT6uQC/gU8=}
+
+  security:
+    bcrypt-strength: 4
+
+logging:
+  level:
+    com.suswagatam: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG

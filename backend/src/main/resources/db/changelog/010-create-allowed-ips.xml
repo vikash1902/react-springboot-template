@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+       https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!--
+        IP-BASED ACCESS RESTRICTION FEATURE
+        Allows admins to whitelist up to 5 IP addresses per user.
+        Users can only log in from whitelisted IPs.
+        
+        Security considerations:
+        - Supports IPv4 (32-bit) and IPv6 (128-bit)
+        - Unique constraint on (user_id, ip_address) prevents duplicates
+        - Indexes for fast lookup during login
+        - Audit trail with created_at and last_used_at timestamps
+        - Admin-only management of IPs (enforced at service layer)
+    -->
+    <changeSet id="010-create-allowed-ips" author="suswagatam">
+        <createTable tableName="user_allowed_ips">
+            <column name="id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_allowed_ips_user"
+                             references="users(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="ip_address" type="VARCHAR(45)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(255)"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_used_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </createTable>
+
+        <!-- Prevent duplicate IPs per user -->
+        <addUniqueConstraint tableName="user_allowed_ips"
+                             columnNames="user_id, ip_address"
+                             constraintName="uk_allowed_ips_user_ip"/>
+
+        <!-- Fast lookup by user_id during login -->
+        <createIndex tableName="user_allowed_ips" indexName="idx_allowed_ips_user_id">
+            <column name="user_id"/>
+        </createIndex>
+
+        <!-- Composite index for active IP queries -->
+        <createIndex tableName="user_allowed_ips" indexName="idx_allowed_ips_user_active">
+            <column name="user_id"/>
+            <column name="is_active"/>
+        </createIndex>
+
+        <!-- Optional: index on last_used_at for activity reports -->
+        <createIndex tableName="user_allowed_ips" indexName="idx_allowed_ips_last_used">
+            <column name="last_used_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

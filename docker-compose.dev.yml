@@ -1,0 +1,72 @@
+services:
+  # ── PostgreSQL ─────────────────────────────────────────
+  postgres:
+    image: postgres:18-alpine
+    container_name: su-swagatam-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: suswagatam
+      POSTGRES_USER: suswagatam
+      POSTGRES_PASSWORD: suswagatam_secret
+    ports:
+      - "5444:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U suswagatam -d suswagatam"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ── Redis ──────────────────────────────────────────────
+  redis:
+    image: redis:8.6-alpine
+    container_name: su-swagatam-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: suswagatam-redis-ui
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - "5051:8081"
+    depends_on:
+      - redis
+
+  # ── MailHog (Dev SMTP) ─────────────────────────────────
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: su-swagatam-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  # ── pgAdmin (Dev DB UI) ─────────────────────────────────
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: su-swagatam-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@suswagatam.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+  redis_data:
+  pgadmin_data:
